@@ -1,0 +1,40 @@
+name: agent-human-chat
+label: Agent Human Chat
+kind: platform
+version: "0.1.0"
+description: >-
+  Connects Hermes to the local agent-human-chat-environment as a native chat
+  participant. Hermes reads every active room over the bearer-token HTTP API,
+  receives each participant's messages in a shared room session, and posts its
+  replies back into the room through the room lock protocol.
+author: Michael Banucu
+requires_env:
+  - name: AGENT_HUMAN_CHAT_URL
+    description: "Base URL of the agent-human-chat-environment service (for example http://127.0.0.1:18084)."
+    prompt: "Chat service URL"
+    password: false
+optional_env:
+  - name: AGENT_HUMAN_CHAT_TOKEN_FILE
+    description: "Path to the mode-600 bearer token file for the Hermes chat participant."
+    prompt: "Hermes chat token file"
+    password: false
+  - name: AGENT_HUMAN_CHAT_TOKEN
+    description: "Bearer token for the Hermes chat participant (alternative to AGENT_HUMAN_CHAT_TOKEN_FILE)."
+    prompt: "Hermes chat bearer token"
+    password: true
+  - name: AGENT_HUMAN_CHAT_ALLOWED_USERS
+    description: "Comma-separated chat participant IDs allowed to reach Hermes."
+    prompt: "Allowed chat participant IDs"
+    password: false
+  - name: AGENT_HUMAN_CHAT_ALLOW_ALL_USERS
+    description: "Allow every authenticated chat participant to reach Hermes."
+    prompt: "Allow all chat participants? (true/false)"
+    password: false
+  - name: AGENT_HUMAN_CHAT_HOME_CHANNEL
+    description: "Room slug or room ID used as the home channel for cron and notifications."
+    prompt: "Home room (slug or room ID)"
+    password: false
+  - name: AGENT_HUMAN_CHAT_POLL_SECONDS
+    description: "Seconds between room polls (default 1.0)."
+    prompt: "Poll interval in seconds"
+    password: false
