@@ -36,6 +36,8 @@ from gateway.platforms._shared import (
 )
 from plugins.plugin_storage import plugin_data_dir
 
+from .turn_state import TurnState
+
 logger = logging.getLogger(__name__)
 
 PLATFORM_NAME = "agent_human_chat"
@@ -218,7 +220,7 @@ class AgentHumanChatAdapter(BasePlatformAdapter):
         self._state: dict[str, Any] = {"rooms": {}}
         self._state_path: Optional[Path] = None
         self._state_dirty = False
-        self._active_turns = 0
+        self._turn_state = TurnState(self._publish_gateway_state)
 
     @property
     def name(self) -> str:
@@ -389,7 +391,7 @@ class AgentHumanChatAdapter(BasePlatformAdapter):
     async def disconnect(self) -> None:
         self._running = False
         self._mark_disconnected()
-        self._active_turns = 0
+        self._turn_state.reset()
         self._publish_gateway_state("idle")
         await cancel_task(self._poll_task)
         self._poll_task = None
@@ -407,12 +409,10 @@ class AgentHumanChatAdapter(BasePlatformAdapter):
         _write_agent_runtime_signal("hermes", state, task)
 
     async def on_processing_start(self, event) -> None:
-        self._active_turns += 1
-        self._publish_gateway_state("working")
+        self._turn_state.start(event)
 
     async def on_processing_complete(self, event, outcome) -> None:
-        self._active_turns = max(0, self._active_turns - 1)
-        self._publish_gateway_state("working" if self._active_turns > 0 else "idle")
+        self._turn_state.complete(event, outcome)
 
     # -- Inbound polling -----------------------------------------------------
 
